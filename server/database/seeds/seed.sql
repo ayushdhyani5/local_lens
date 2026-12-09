@@ -2,9 +2,13 @@
 -- Safe to re-run: it removes old seed users (and their posts) first.
 -- All seed users share the password: Password@123
 
--- Detach reports reviewed by seed moderators so the user delete isn't blocked by reports.reviewed_by
-UPDATE reports SET reviewed_by = NULL
+-- Detach reports reviewed by seed users so the user delete isn't blocked by reports.reviewed_by;
+-- the reviewer is restored after the seed users are re-created (section 4).
+CREATE TEMP TABLE seed_reviewed_reports AS
+SELECT id, reviewed_by FROM reports
 WHERE reviewed_by IN (SELECT id FROM users WHERE email LIKE '%@seed.locallens.dev');
+
+UPDATE reports SET reviewed_by = NULL WHERE id IN (SELECT id FROM seed_reviewed_reports);
 
 DELETE FROM users WHERE email LIKE '%@seed.locallens.dev';
 
@@ -69,3 +73,10 @@ INSERT INTO posts (user_id, title, content, category, location, locality_name, s
 UPDATE posts SET event_date = expires_at - INTERVAL '1 day'
 WHERE category = 'EVENT' AND event_date IS NULL
   AND user_id IN (SELECT id FROM users WHERE email LIKE '%@seed.locallens.dev');
+
+-- 4. Restore reviewers detached at the top of this script
+UPDATE reports r SET reviewed_by = s.reviewed_by
+FROM seed_reviewed_reports s
+WHERE r.id = s.id AND EXISTS (SELECT 1 FROM users u WHERE u.id = s.reviewed_by);
+
+DROP TABLE seed_reviewed_reports;
