@@ -12,6 +12,7 @@ function CreatePost() {
     const [content, setContent] = useState("");
     const [category, setCategory] = useState("COMMUNITY");
     const [locality, setLocality] = useState("");
+    const [eventDate, setEventDate] = useState("");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
@@ -37,6 +38,10 @@ function CreatePost() {
             formData.append("latitude", location.latitude);
             formData.append("longitude", location.longitude);
 
+            if (category === "EVENT") {
+                formData.append("event_date", new Date(eventDate).toISOString());
+            }
+
             if (locality.trim()) {
                 formData.append("locality_name", locality.trim());
             }
@@ -50,6 +55,7 @@ function CreatePost() {
             setTitle("");
             setContent("");
             setLocality("");
+            setEventDate("");
         } catch (err) {
             console.error("Create post error:", err);
 
@@ -151,6 +157,25 @@ function CreatePost() {
                         </option>
                     </select>
                 </div>
+
+                {category === "EVENT" && (
+                    <div style={{ marginBottom: "15px" }}>
+                        <label htmlFor="event-date">Event date & time</label>
+                        <br />
+
+                        <input
+                            id="event-date"
+                            type="datetime-local"
+                            value={eventDate}
+                            onChange={(e) => setEventDate(e.target.value)}
+                            required
+                            style={{
+                                padding: "10px",
+                                marginTop: "5px",
+                            }}
+                        />
+                    </div>
+                )}
 
                 <div style={{ marginBottom: "15px" }}>
                     <label>Locality (optional)</label>

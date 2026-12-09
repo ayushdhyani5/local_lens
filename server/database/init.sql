@@ -73,12 +73,16 @@ CREATE TABLE IF NOT EXISTS posts (
     locality_name VARCHAR(150),
     image_url TEXT,
     status post_status DEFAULT 'ACTIVE',
+    event_date TIMESTAMP WITH TIME ZONE,
     expires_at TIMESTAMP WITH TIME ZONE,
     confirmations_count INT DEFAULT 0,
     reports_count INT DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Upgrade databases created before event_date existed
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS event_date TIMESTAMP WITH TIME ZONE;
 
 -- Crucial Spatial Index (GIST) for Fast Proximity Queries
 CREATE INDEX IF NOT EXISTS idx_posts_location ON posts USING GIST(location);

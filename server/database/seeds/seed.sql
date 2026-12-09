@@ -60,3 +60,7 @@ INSERT INTO posts (user_id, title, content, category, location, locality_name, s
 -- Edge case: FLAGGED post (hidden from feed, visible to moderator)
 ('00000000-0000-0000-0000-000000000005', 'Flagged: suspicious forwarded message', 'Unverified forwarded message about a fake lottery. This post has 3 reports and is waiting for moderator review.', 'NEWS',
   ST_SetSRID(ST_MakePoint(78.0405, 30.3230), 4326)::geography, 'Clock Tower, Dehradun', 'FLAGGED', 3, NOW() - INTERVAL '3 hours', NOW() + INTERVAL '6 days');
+
+-- 3. Seeded EVENT posts get an event_date one day before their expiry
+UPDATE posts SET event_date = expires_at - INTERVAL '1 day'
+WHERE category = 'EVENT' AND event_date IS NULL;
