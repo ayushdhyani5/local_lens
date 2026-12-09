@@ -1,6 +1,8 @@
 // Report Request Validators: defines Joi validation schemas for reporting posts.
 import Joi from 'joi';
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const REPORT_REASONS = [
   'SPAM',
   'MISINFORMATION',
@@ -15,8 +17,8 @@ const REPORT_REASONS = [
  * Validation schema for the :id route parameter of a reported post
  */
 const postIdParamSchema = Joi.object({
-  id: Joi.string().guid().required().messages({
-    'string.guid': 'Post id must be a valid UUID',
+  id: Joi.string().pattern(UUID_PATTERN).required().messages({
+    'string.pattern.base': 'Post id must be a valid UUID',
     'any.required': 'Post id is required',
   }),
 });
