@@ -63,4 +63,5 @@ INSERT INTO posts (user_id, title, content, category, location, locality_name, s
 
 -- 3. Seeded EVENT posts get an event_date one day before their expiry
 UPDATE posts SET event_date = expires_at - INTERVAL '1 day'
-WHERE category = 'EVENT' AND event_date IS NULL;
+WHERE category = 'EVENT' AND event_date IS NULL
+  AND user_id IN (SELECT id FROM users WHERE email LIKE '%@seed.locallens.dev');
