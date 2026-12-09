@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLocationContext } from "../context/LocationContext";
 import { getNearbyFeed } from "../services/postService";
 import ReportModal from "../components/moderation/ReportModal";
+import "../components/moderation/ReportModal.css";
 
 function Feed() {
     const {
@@ -146,7 +147,7 @@ function Feed() {
                                 setReportingPost(post);
                             }}
                             disabled={reportedIds.has(post.id)}
-                            style={{ marginTop: "10px" }}
+                            className="report-trigger"
                         >
                             {reportedIds.has(post.id) ? "Reported" : "Report"}
                         </button>
