@@ -8,12 +8,17 @@ import { uploadOnCloudinary } from '../../utils/cloudinary.js';
 
 /**
  * Helper to calculate dynamic post TTL expiration based on category.
+ * EVENT posts expire one day after their event_date.
  * @param {string} category 
+ * @param {Date|string|null} [eventDate]
  * @returns {Date} Expiration timestamp
  */
 
-const calculateExpiry = (category) => {
+const calculateExpiry = (category, eventDate = null) => {
   const now = new Date();
+  if (category === 'EVENT' && eventDate) {
+    return new Date(new Date(eventDate).getTime() + 24 * 60 * 60 * 1000);
+  }
   switch (category) {
     case 'ALERT':
       return new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours
@@ -40,7 +45,7 @@ const calculateExpiry = (category) => {
  * @access  Private (Authenticated users only)
  */
 const createPost = asyncHandler(async (req, res) => {
-  const { title, content, category, latitude, longitude, locality_name } = req.body;
+  const { title, content, category, latitude, longitude, locality_name, event_date } = req.body;
   const userId = req.user.id;
 
   // 1. Handle optional image upload to Cloudinary
@@ -53,7 +58,8 @@ const createPost = asyncHandler(async (req, res) => {
   }
 
   // 2. Calculate dynamic TTL expiration
-  const expiresAt = calculateExpiry(category);
+  const eventDate = category === 'EVENT' ? event_date : null;
+  const expiresAt = calculateExpiry(category, eventDate);
 
   // 3. Insert Post with PostGIS Geography Point (Longitude X, Latitude Y)
   const insertQuery = `
@@ -65,6 +71,7 @@ const createPost = asyncHandler(async (req, res) => {
       location,
       locality_name,
       image_url,
+      event_date,
       expires_at
     )
     VALUES (
@@ -75,11 +82,12 @@ const createPost = asyncHandler(async (req, res) => {
       ST_SetSRID(ST_MakePoint($5, $6), 4326)::geography,
       $7,
       $8,
-      $9
+      $9,
+      $10
     )
     RETURNING 
       id, user_id, title, content, category, locality_name, image_url,
-      status, expires_at, confirmations_count, reports_count, created_at, updated_at;
+      status, event_date, expires_at, confirmations_count, reports_count, created_at, updated_at;
   `;
 
   const values = [
@@ -91,6 +99,7 @@ const createPost = asyncHandler(async (req, res) => {
     Number(latitude),  // Latitude is Y
     locality_name || null,
     imageUrl,
+    eventDate,
     expiresAt,
   ];
 
@@ -172,6 +181,7 @@ const getNearbyFeed = asyncHandler(async (req, res) => {
       p.locality_name,
       p.image_url,
       p.status,
+      p.event_date,
       p.expires_at,
       p.confirmations_count,
       p.reports_count,
@@ -250,6 +260,7 @@ const getPostById = asyncHandler(async (req, res) => {
       p.locality_name,
       p.image_url,
       p.status,
+      p.event_date,
       p.expires_at,
       p.confirmations_count,
       p.reports_count,
@@ -298,7 +309,7 @@ const getMyPosts = asyncHandler(async (req, res) => {
   const query = `
     SELECT 
       id, title, content, category, locality_name, image_url,
-      status, expires_at, confirmations_count, reports_count,
+      status, event_date, expires_at, confirmations_count, reports_count,
       created_at, updated_at
     FROM posts
     WHERE user_id = $1
@@ -335,12 +346,12 @@ const getMyPosts = asyncHandler(async (req, res) => {
  */
 const updatePost = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { title, content, category } = req.body;
+  const { title, content, category, event_date } = req.body;
   const userId = req.user.id;
 
   // 1. Check post existence and ownership
   const postCheck = await pool.query(
-    'SELECT id, user_id, category FROM posts WHERE id = $1;',
+    'SELECT id, user_id, category, event_date FROM posts WHERE id = $1;',
     [id]
   );
 
@@ -370,10 +381,28 @@ const updatePost = asyncHandler(async (req, res) => {
   if (category) {
     queryParams.push(category);
     updates.push(`category = $${queryParams.length}::post_category`);
-    // Recalculate expiry for updated category
-    const newExpiresAt = calculateExpiry(category);
-    queryParams.push(newExpiresAt);
-    updates.push(`expires_at = $${queryParams.length}`);
+  }
+
+  if (category || event_date) {
+    const effectiveCategory = category || existingPost.category;
+    if (event_date && effectiveCategory !== 'EVENT') {
+      throw new ApiError(400, 'event_date can only be set on EVENT posts');
+    }
+
+    const eventDate =
+      effectiveCategory === 'EVENT' ? event_date || existingPost.event_date : null;
+    if (effectiveCategory === 'EVENT' && !eventDate) {
+      // Legacy EVENT posts without a date keep their stored expiry when the category is resent unchanged.
+      if (existingPost.category !== 'EVENT') {
+        throw new ApiError(400, 'event_date is required for EVENT posts');
+      }
+    } else {
+      queryParams.push(eventDate);
+      updates.push(`event_date = $${queryParams.length}`);
+      // Recalculate expiry for updated category / event date
+      queryParams.push(calculateExpiry(effectiveCategory, eventDate));
+      updates.push(`expires_at = $${queryParams.length}`);
+    }
   }
 
   updates.push(`updated_at = CURRENT_TIMESTAMP`);
@@ -382,7 +411,7 @@ const updatePost = asyncHandler(async (req, res) => {
     UPDATE posts
     SET ${updates.join(', ')}
     WHERE id = $1
-    RETURNING id, user_id, title, content, category, locality_name, image_url, status, expires_at, updated_at;
+    RETURNING id, user_id, title, content, category, locality_name, image_url, status, event_date, expires_at, updated_at;
   `;
 
   const result = await pool.query(updateQuery, queryParams);

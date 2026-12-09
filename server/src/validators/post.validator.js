@@ -11,6 +11,12 @@ const ALLOWED_CATEGORIES = [
   'COMMUNITY',
 ];
 
+const eventDateSchema = Joi.date().iso().greater('now').messages({
+  'date.base': 'event_date must be a valid date',
+  'date.format': 'event_date must be an ISO 8601 date',
+  'date.greater': 'event_date must be in the future',
+});
+
 /**
  * Validation schema for creating a new post
  */
@@ -51,6 +57,14 @@ const createPostSchema = Joi.object({
   locality_name: Joi.string().trim().max(150).allow('', null).optional().messages({
     'string.max': 'Locality name cannot exceed 150 characters',
   }),
+  event_date: eventDateSchema.when('category', {
+    is: 'EVENT',
+    then: Joi.required(),
+    otherwise: Joi.forbidden(),
+  }).messages({
+    'any.required': 'event_date is required for EVENT posts',
+    'any.unknown': 'event_date can only be set on EVENT posts',
+  }),
 });
 
 /**
@@ -71,8 +85,9 @@ const updatePostSchema = Joi.object({
     .messages({
       'any.only': `Category must be one of: ${ALLOWED_CATEGORIES.join(', ')}`,
     }),
+  event_date: eventDateSchema.optional(),
 }).min(1).messages({
-  'object.min': 'At least one field (title, content, or category) must be provided to update',
+  'object.min': 'At least one field (title, content, category, or event_date) must be provided to update',
 });
 
 /**
