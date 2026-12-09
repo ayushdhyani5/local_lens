@@ -39,4 +39,4 @@ const reportPostSchema = Joi.object({
   }),
 });
 
-export { postIdParamSchema, reportPostSchema };
+export { UUID_PATTERN, postIdParamSchema, reportPostSchema };
