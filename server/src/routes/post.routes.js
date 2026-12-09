@@ -16,6 +16,8 @@ import {
   updatePostSchema,
   feedQuerySchema,
 } from '../validators/post.validator.js';
+import { reportPost } from '../controllers/report.controller.js';
+import { postIdParamSchema, reportPostSchema } from '../validators/report.validator.js';
 
 const router = Router();
 
@@ -42,5 +44,14 @@ router.patch('/:id', authenticate, validate(updatePostSchema), updatePost);
 
 // 6. Delete post (Owner or MODERATOR)
 router.delete('/:id', authenticate, deletePost);
+
+// 7. Report a post (Authenticated, not the author)
+router.post(
+  '/:id/report',
+  authenticate,
+  validate(postIdParamSchema, 'params'),
+  validate(reportPostSchema),
+  reportPost
+);
 
 export default router;

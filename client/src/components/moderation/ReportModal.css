@@ -1,0 +1,116 @@
+.report-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 100;
+}
+
+.report-modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.report-post-title {
+    margin: var(--space-1) 0 var(--space-3);
+    color: var(--text-muted);
+}
+
+.report-label {
+    display: block;
+    margin: var(--space-3) 0 var(--space-1);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.report-input {
+    width: 100%;
+    padding: var(--space-3);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    outline: none;
+    resize: vertical;
+}
+
+.report-input:focus {
+    border-color: var(--primary);
+}
+
+.report-counter {
+    display: block;
+    text-align: right;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.report-error {
+    padding: var(--space-3);
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-md);
+    color: var(--danger);
+    font-size: 0.875rem;
+}
+
+.report-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+.report-cancel,
+.report-submit {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+}
+
+.report-cancel {
+    background: transparent;
+    border: 1px solid var(--border);
+}
+
+.report-submit {
+    background: var(--danger);
+    color: var(--on-primary);
+    border: none;
+}
+
+.report-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.report-trigger {
+    margin-top: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.report-trigger:hover:not(:disabled) {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.report-trigger:disabled {
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
