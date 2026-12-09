@@ -392,14 +392,17 @@ const updatePost = asyncHandler(async (req, res) => {
     const eventDate =
       effectiveCategory === 'EVENT' ? event_date || existingPost.event_date : null;
     if (effectiveCategory === 'EVENT' && !eventDate) {
-      throw new ApiError(400, 'event_date is required for EVENT posts');
+      // Legacy EVENT posts without a date keep their stored expiry when the category is resent unchanged.
+      if (existingPost.category !== 'EVENT') {
+        throw new ApiError(400, 'event_date is required for EVENT posts');
+      }
+    } else {
+      queryParams.push(eventDate);
+      updates.push(`event_date = $${queryParams.length}`);
+      // Recalculate expiry for updated category / event date
+      queryParams.push(calculateExpiry(effectiveCategory, eventDate));
+      updates.push(`expires_at = $${queryParams.length}`);
     }
-
-    queryParams.push(eventDate);
-    updates.push(`event_date = $${queryParams.length}`);
-    // Recalculate expiry for updated category / event date
-    queryParams.push(calculateExpiry(effectiveCategory, eventDate));
-    updates.push(`expires_at = $${queryParams.length}`);
   }
 
   updates.push(`updated_at = CURRENT_TIMESTAMP`);
