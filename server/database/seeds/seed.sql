@@ -2,6 +2,10 @@
 -- Safe to re-run: it removes old seed users (and their posts) first.
 -- All seed users share the password: Password@123
 
+-- Detach reports reviewed by seed moderators so the user delete isn't blocked by reports.reviewed_by
+UPDATE reports SET reviewed_by = NULL
+WHERE reviewed_by IN (SELECT id FROM users WHERE email LIKE '%@seed.locallens.dev');
+
 DELETE FROM users WHERE email LIKE '%@seed.locallens.dev';
 
 -- 1. Users (1 moderator, 4 regular users)
