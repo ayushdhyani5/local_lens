@@ -12,6 +12,8 @@
 .report-modal {
     width: 100%;
     max-width: 440px;
+    max-height: 100%;
+    overflow-y: auto;
     padding: var(--space-5);
     background: var(--surface);
     border: 1px solid var(--border);
