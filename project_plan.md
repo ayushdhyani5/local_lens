@@ -255,7 +255,7 @@ CREATE INDEX idx_users_email ON users(email);
 
 ## Goal
 Accurately acquire user location with permission management, privacy protection, and a manual location search fallback.
-
+ 
 ### Geolocation Strategy
 1. **Primary**: Browser HTML5 Geolocation API (`navigator.geolocation.getCurrentPosition`)
 2. **Fallback on Denial**: When permission is denied (`code 1: PERMISSION_DENIED`), the UI prompts for a manual locality/neighborhood/pincode search via an OpenStreetMap Nominatim search or preset local zones.

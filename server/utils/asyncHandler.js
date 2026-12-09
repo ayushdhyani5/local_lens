@@ -1,9 +1,9 @@
 // Async controller wrapper: catches unhandled promise rejections in route handlers
 // and passes them automatically to Express next(err) without repetitive try/catch blocks.
 const asyncHandler = (requestHandler) => {
-    return (req, res, next) => {
-        Promise.resolve(requestHandler(req, res, next)).catch((err) => next(err));
-    };
+  return (req, res, next) => {
+    Promise.resolve(requestHandler(req, res, next)).catch((err) => next(err));
+  };
 };
 
 export { asyncHandler };

@@ -18,17 +18,17 @@ const calculateExpiry = (category) => {
     case 'ALERT':
       return new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours
     case 'TRAFFIC':
-      return new Date(now.getTime() + 12 * 60 * 60 * 1000); // 12 hours
+      return new Date(now.getTime() + 12 * 60 * 60 * 1000); 
     case 'NEWS':
-      return new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days
+      return new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); 
     case 'EVENT':
-      return new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000); // 3 days
+      return new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000); 
     case 'ANNOUNCEMENT':
-      return new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000); // 14 days
+      return new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
     case 'LOST_FOUND':
-      return new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days
+      return new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000); 
     case 'COMMUNITY':
-      return new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000); // 14 days
+      return new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000); 
     default:
       return new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   }
