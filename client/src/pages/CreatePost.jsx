@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocationContext } from "../context/LocationContext";
 import api from "../services/api";
+import BackButton from "../components/common/BackButton";
 
 function CreatePost() {
     const {
@@ -69,7 +70,10 @@ function CreatePost() {
 
     return (
         <div style={{ padding: "40px", maxWidth: "700px", margin: "auto" }}>
-            <h1>Create a Local Post</h1>
+            <div className="page-header">
+                <BackButton />
+                <h1>Create a Local Post</h1>
+            </div>
 
             {!location && (
                 <div style={{ marginBottom: "20px" }}>
@@ -196,13 +200,13 @@ function CreatePost() {
                 </div>
 
                 {error && (
-                    <p style={{ color: "red" }}>
+                    <p style={{ color: "var(--danger)" }}>
                         {error}
                     </p>
                 )}
 
                 {message && (
-                    <p style={{ color: "green" }}>
+                    <p style={{ color: "var(--success)" }}>
                         {message}
                     </p>
                 )}

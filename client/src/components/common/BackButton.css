@@ -1,0 +1,32 @@
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    color: var(--text-muted);
+    transition: all var(--transition);
+}
+
+.back-button:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--primary);
+    background: var(--surface-2);
+}
+
+/* Heading row: back button on the left, title next to it */
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.page-header h1 {
+    margin: 0;
+}
