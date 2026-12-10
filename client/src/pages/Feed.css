@@ -1,0 +1,187 @@
+.feed {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.feed-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.feed-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-4);
+    background: var(--primary);
+    color: var(--on-primary);
+    border: none;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+}
+
+.feed-primary-btn:hover {
+    background: var(--primary-hover);
+    text-decoration: none;
+}
+
+.feed-location {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.feed-location-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--primary);
+}
+
+.feed-location-name span {
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feed-location button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+    font-size: 0.875rem;
+}
+
+.feed-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.radius-toggle {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: var(--space-1);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+}
+
+.radius-toggle button {
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-full);
+    padding: var(--space-1) var(--space-4);
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.radius-toggle button.active {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.category-pills {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+}
+
+.category-pill {
+    flex-shrink: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.category-pill.active {
+    color: var(--text);
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.feed-notice {
+    padding: var(--space-3);
+    border: 1px solid var(--success);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+    color: var(--success);
+}
+
+.feed-error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    color: var(--danger);
+}
+
+.feed-updating {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.feed-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    text-align: center;
+    padding: var(--space-6) var(--space-4);
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.skeleton-card {
+    height: 140px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(90deg,
+            var(--surface) 25%,
+            var(--surface-2) 50%,
+            var(--surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.feed-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    color: var(--text-muted);
+}
