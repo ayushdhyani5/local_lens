@@ -185,3 +185,17 @@ CREATE TRIGGER trg_posts_reset_reports
 BEFORE UPDATE ON posts
 FOR EACH ROW
 EXECUTE FUNCTION reset_reports_on_approve();
+
+-- 10. Create User Warnings Audit Table
+CREATE TABLE IF NOT EXISTS user_warnings (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    moderator_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    reason TEXT,
+    points_deducted INTEGER NOT NULL
+        CHECK (points_deducted BETWEEN 1 AND 100),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_warnings_user_created
+    ON user_warnings (user_id, created_at DESC);

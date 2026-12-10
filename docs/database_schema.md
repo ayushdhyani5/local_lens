@@ -77,6 +77,9 @@ One row per user report. `UNIQUE (post_id, reporter_id)` means a user can report
 ### post_verifications
 Community votes (Release 2.5). `UNIQUE (post_id, user_id)`. Columns: `id`, `post_id`, `user_id`, `vote`, `created_at`.
 
+### user_warnings
+Moderator warning and reputation penalty audit log. Columns: `id`, `user_id` (`ON DELETE CASCADE`), `moderator_id` (`ON DELETE RESTRICT`), `reason`, `points_deducted` (`1` to `100`), `created_at`.
+
 ## Indexes
 
 | Index | On | Purpose |
@@ -89,6 +92,7 @@ Community votes (Release 2.5). `UNIQUE (post_id, user_id)`. Columns: `id`, `post
 | `idx_users_email` | `users(email)` | login lookup |
 | `idx_reports_status` | `reports(status)` | moderator queue |
 | `idx_post_verifications_post` | `post_verifications(post_id)` | verification counts |
+| `idx_user_warnings_user_created` | `user_warnings(user_id, created_at DESC)` | user warning history lookup |
 
 **Benchmark:** 10,000 posts, 5 km radius query: the plan used a Bitmap Index Scan on `idx_posts_location`, with an execution time of about 8.6 ms on the first (cold) run.
 
