@@ -178,10 +178,19 @@
     }
 }
 
+/* Pagination: « ‹ Previous · Page 1 of 3 · Next › » */
 .feed-pagination {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-wrap: wrap;
     gap: var(--space-3);
     color: var(--text-muted);
+}
+
+.feed-pagination button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
 }

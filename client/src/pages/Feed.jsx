@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { MapPin, LocateFixed, PlusCircle } from 'lucide-react';
+import {
+    MapPin,
+    LocateFixed,
+    PlusCircle,
+    ChevronLeft,
+    ChevronRight,
+    ChevronsLeft,
+    ChevronsRight,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
 import { getNearbyFeed } from '../services/postService';
@@ -14,8 +22,15 @@ const PAGE_SIZE = 10;
 const RADIUS_OPTIONS = [5, 10];
 
 function Feed() {
-    const { location, localityName, status, error: locationError, radius, setRadius, requestLocation } =
-        useLocationContext();
+    const {
+        location,
+        localityName,
+        status,
+        error: locationError,
+        radius,
+        setRadius,
+        requestLocation,
+    } = useLocationContext();
     const { user } = useAuth();
     const queryClient = useQueryClient();
 
@@ -201,25 +216,47 @@ function Feed() {
                 </div>
             )}
 
-            {/* Pagination */}
-            {pagination && pagination.totalPages > 1 && (
+            {/* Pagination: always shown when there are posts */}
+            {pagination && posts.length > 0 && (
                 <div className="feed-pagination">
+                    <button
+                        type="button"
+                        aria-label="First page"
+                        disabled={!pagination.hasPrevPage || isFetching}
+                        onClick={() => goToPage(1)}
+                    >
+                        <ChevronsLeft size={16} />
+                    </button>
+
                     <button
                         type="button"
                         disabled={!pagination.hasPrevPage || isFetching}
                         onClick={() => goToPage(page - 1)}
                     >
+                        <ChevronLeft size={16} />
                         Previous
                     </button>
+
                     <span>
                         Page {pagination.page} of {pagination.totalPages}
                     </span>
+
                     <button
                         type="button"
                         disabled={!pagination.hasNextPage || isFetching}
                         onClick={() => goToPage(page + 1)}
                     >
                         Next
+                        <ChevronRight size={16} />
+                    </button>
+
+                    <button
+                        type="button"
+                        aria-label="Last page"
+                        disabled={!pagination.hasNextPage || isFetching}
+                        onClick={() => goToPage(pagination.totalPages)}
+                    >
+                        <ChevronsRight size={16} />
                     </button>
                 </div>
             )}
