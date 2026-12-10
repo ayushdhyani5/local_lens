@@ -1,10 +1,11 @@
+
 .navbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: var(--space-3) var(--space-5);
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    border-bottom: 2px solid var(--text);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -15,9 +16,13 @@
     align-items: center;
     gap: var(--space-2);
     font-family: var(--font-heading);
-    font-size: 1.25rem;
+    font-size: 1.4rem;
     font-weight: 700;
     color: var(--text);
+}
+
+.navbar-brand svg {
+    color: var(--primary);
 }
 
 .navbar-brand:hover {
@@ -26,12 +31,16 @@
 
 .navbar-links {
     display: flex;
+    align-items: center;
     gap: var(--space-4);
 }
 
 .navbar-links a {
     color: var(--text-muted);
     font-weight: 500;
+    font-size: 0.95rem;
+    padding: 2px 0;
+    border-bottom: 2px solid transparent;
 }
 
 .navbar-links a:hover {
@@ -40,11 +49,8 @@
 }
 
 .navbar-links a.active {
-    color: var(--primary);
-}
-
-.navbar-links {
-    align-items: center;
+    color: var(--text);
+    border-bottom-color: var(--primary);
 }
 
 .navbar-user {
@@ -53,6 +59,7 @@
     gap: var(--space-1);
     color: var(--text);
     font-weight: 500;
+    font-size: 0.95rem;
 }
 
 .navbar-logout {
@@ -61,16 +68,17 @@
     gap: var(--space-1);
     padding: var(--space-1) var(--space-3);
     background: transparent;
-    border: 1px solid var(--border);
+    border: 1px solid var(--text);
     border-radius: var(--radius-full);
-    color: var(--text-muted);
+    color: var(--text);
     font-weight: 500;
-    transition: all var(--transition);
+    font-size: 0.9rem;
 }
 
-.navbar-logout:hover {
-    color: var(--danger);
-    border-color: var(--danger);
+.navbar-logout:hover:not(:disabled) {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
 }
 
 .navbar-create {

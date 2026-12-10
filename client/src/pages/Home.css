@@ -1,24 +1,22 @@
+
 .home {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
     padding: var(--space-6) 0;
+    max-width: 640px;
 }
 
 .home-icon {
-    color: var(--primary);
-    margin-bottom: var(--space-4);
+    display: none;
 }
 
 .home h1 {
-    font-size: clamp(1.75rem, 5vw, 2.75rem);
-    max-width: 600px;
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    line-height: 1.05;
 }
 
 .home-subtitle {
     color: var(--text-muted);
-    margin-top: var(--space-3);
+    margin-top: var(--space-4);
+    font-size: 1.1rem;
     max-width: 480px;
 }
 
@@ -26,7 +24,6 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
     gap: var(--space-3);
     margin-top: var(--space-5);
 }
@@ -56,6 +53,11 @@
 }
 
 .home-btn-secondary {
-    border: 1px solid var(--border);
+    border: 1px solid var(--text);
     color: var(--text);
+}
+
+.home-btn-secondary:hover {
+    background: var(--text);
+    color: var(--bg);
 }
