@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { MapPin, LogOut, User } from 'lucide-react';
+import { MapPin, LogOut, User, PlusCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
@@ -25,9 +25,12 @@ function Navbar() {
             <div className="navbar-links">
                 <NavLink to="/feed">Feed</NavLink>
 
-                
                 {!loading && user && (
                     <>
+                        <NavLink to="/create-post" className="navbar-create">
+                            <PlusCircle size={16} />
+                            Create Post
+                        </NavLink>
                         <span className="navbar-user">
                             <User size={16} />
                             {user.name}

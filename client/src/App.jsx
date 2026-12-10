@@ -16,53 +16,29 @@ import ManualLocationPicker from './ManualLocationPicker';
 import { LocationProvider, useLocationContext } from './context/LocationContext';
 
 function AppContent() {
-  const {
-    status,
-    setManualLocation,
-  } = useLocationContext();
+  const { status, setManualLocation } = useLocationContext();
 
   return (
     <>
-      {status === 'denied' && (
-        <ManualLocationPicker
-          onSelect={setManualLocation}
-        />
-      )}
+      {status === 'denied' && <ManualLocationPicker onSelect={setManualLocation} />}
 
       <Routes>
-
         <Route element={<Layout />}>
-
+          {/* Public pages */}
           <Route path="/" element={<Home />} />
-
           <Route path="/login" element={<Login />} />
-
           <Route path="/register" element={<Register />} />
 
-          <Route
-            path="/location-test"
-            element={<LocationTest />}
-          />
+          {/* Test pages (we will remove these in F6) */}
+          <Route path="/location-test" element={<LocationTest />} />
+          <Route path="/location-settings" element={<LocationSettingsTest />} />
 
-          <Route
-            path="/location-settings"
-            element={<LocationSettingsTest />}
-          />
-
-          <Route
-            path="/create-post"
-            element={<CreatePost />}
-          />
-
+          {/* Logged-in users only */}
           <Route element={<ProtectedRoute />}>
-            <Route
-              path="/feed"
-              element={<Feed />}
-            />
+            <Route path="/feed" element={<Feed />} />
+            <Route path="/create-post" element={<CreatePost />} />
           </Route>
-
         </Route>
-
       </Routes>
     </>
   );
