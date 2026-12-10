@@ -60,8 +60,9 @@ function ManualLocationPicker({ onSelect }) {
         >
             <div
                 style={{
-                    background: "white",
-                    color: "black",
+                    background: "var(--surface)",
+                    color: "var(--text)",
+                    border: "1px solid var(--border)",
                     padding: "30px",
                     borderRadius: "15px",
                     width: "100%",
@@ -70,7 +71,7 @@ function ManualLocationPicker({ onSelect }) {
             >
                 <h2>Choose Your Location</h2>
 
-                <p>
+                <p style={{ color: "var(--text-muted)" }}>
                     We couldn't access your browser location. Search for your
                     locality instead.
                 </p>
@@ -106,7 +107,7 @@ function ManualLocationPicker({ onSelect }) {
                 {loading && <p>Searching...</p>}
 
                 {error && (
-                    <p style={{ color: "red" }}>
+                    <p style={{ color: "var(--danger)" }}>
                         {error}
                     </p>
                 )}
@@ -122,8 +123,8 @@ function ManualLocationPicker({ onSelect }) {
                                 textAlign: "left",
                                 padding: "12px",
                                 marginBottom: "8px",
-                                background: "#f5f5f5",
-                                border: "1px solid #ddd",
+                                background: "var(--surface-2)",
+                                border: "1px solid var(--border)",
                                 borderRadius: "8px",
                                 cursor: "pointer",
                             }}
