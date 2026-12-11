@@ -2,42 +2,49 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/common/ProtectedRoute';
+import ManualLocationPicker from './components/location/ManualLocationPicker';
 
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Feed from './pages/Feed';
 import CreatePost from './pages/CreatePost';
-
-import LocationTest from './LocationTest';
-import LocationSettingsTest from './LocationSettingsTest';
-import ManualLocationPicker from './ManualLocationPicker';
+import PostDetails from './pages/PostDetails';
+import EditPost from './pages/EditPost';
+import Profile from './pages/Profile';
+import ModDashboard from './pages/ModDashboard';
+import NotFound from './pages/NotFound';
 
 import { LocationProvider, useLocationContext } from './context/LocationContext';
 
 function AppContent() {
-  const { status, setManualLocation } = useLocationContext();
+  const { pickerOpen, setManualLocation, closePicker } = useLocationContext();
 
   return (
     <>
-      {status === 'denied' && <ManualLocationPicker onSelect={setManualLocation} />}
+      {pickerOpen && (
+        <ManualLocationPicker onSelect={setManualLocation} onClose={closePicker} />
+      )}
 
       <Routes>
         <Route element={<Layout />}>
-          {/* Public pages */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/posts/:id" element={<PostDetails />} />
 
-          {/* Test pages (we will remove these in F6) */}
-          <Route path="/location-test" element={<LocationTest />} />
-          <Route path="/location-settings" element={<LocationSettingsTest />} />
-
-          {/* Logged-in users only */}
           <Route element={<ProtectedRoute />}>
             <Route path="/feed" element={<Feed />} />
             <Route path="/create-post" element={<CreatePost />} />
+            <Route path="/posts/:id/edit" element={<EditPost />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
+
+          <Route element={<ProtectedRoute roles={['MODERATOR']} />}>
+            <Route path="/moderation" element={<ModDashboard />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </>
