@@ -13,6 +13,7 @@ import PostDetails from './pages/PostDetails';
 import EditPost from './pages/EditPost';
 import Profile from './pages/Profile';
 import ModDashboard from './pages/ModDashboard';
+import Notifications from './pages/Notifications';
 import NotFound from './pages/NotFound';
 
 import { LocationProvider, useLocationContext } from './context/LocationContext';
@@ -38,6 +39,7 @@ function AppContent() {
             <Route path="/create-post" element={<CreatePost />} />
             <Route path="/posts/:id/edit" element={<EditPost />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/notifications" element={<Notifications />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={['MODERATOR']} />}>

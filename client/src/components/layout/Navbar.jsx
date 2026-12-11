@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { MapPin, LogOut, User, PlusCircle, ShieldCheck, Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import ThemeToggle from './ThemeToggle';
+import NotificationBell from '../notifications/NotificationBell';
 import './Navbar.css';
 
 function Navbar() {
@@ -63,6 +64,7 @@ function Navbar() {
             </div>
 
             <div className="navbar-right">
+                {!loading && user && <NotificationBell />}
                 <ThemeToggle />
                 <button
                     type="button"

@@ -1,13 +1,21 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { BadgeCheck, Pencil, Trash2, PlusCircle } from 'lucide-react';
+import { BadgeCheck, Pencil, Trash2, PlusCircle, ShieldAlert, Scale } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getMyPosts, deletePost } from '../services/postService';
+import { getModerationStatus } from '../services/accountService';
 import { getCategory, getPostStatus, timeAgo } from '../utils/formatters';
 import BackButton from '../components/common/BackButton';
 import Pagination from '../components/common/Pagination';
+import AppealModal from '../components/moderation/AppealModal';
 import './Profile.css';
+
+const APPEAL_STATUS_LABELS = {
+    PENDING: 'Appeal pending',
+    ACCEPTED: 'Appeal accepted',
+    REJECTED: 'Appeal rejected',
+};
 
 const PAGE_SIZE = 10;
 
@@ -18,11 +26,18 @@ function Profile() {
     const [page, setPage] = useState(1);
     const [deletingId, setDeletingId] = useState(null);
     const [actionError, setActionError] = useState('');
+    const [appealingPost, setAppealingPost] = useState(null);
+    const [appealDone, setAppealDone] = useState(null);
 
     const { data, isPending, isError, error, isFetching } = useQuery({
         queryKey: ['my-posts', page],
         queryFn: () => getMyPosts({ page, limit: PAGE_SIZE }),
         placeholderData: keepPreviousData,
+    });
+
+    const { data: modStatus } = useQuery({
+        queryKey: ['moderation-status'],
+        queryFn: getModerationStatus,
     });
 
     const posts = data?.posts ?? [];
@@ -96,6 +111,116 @@ function Profile() {
                         <span>Reputation</span>
                     </div>
                 </div>
+            </section>
+
+            {modStatus?.user?.suspended && (
+                <div className="profile-suspension">
+                    <ShieldAlert size={18} />
+                    <div>
+                        <strong>Your account is suspended.</strong>
+                        {modStatus.user.suspended_until && (
+                            <span> Until {new Date(modStatus.user.suspended_until).toLocaleString()}.</span>
+                        )}
+                        {modStatus.user.suspension_reason && (
+                            <span> Reason: {modStatus.user.suspension_reason}</span>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            <section className="profile-modstatus">
+                <div className="profile-section-head">
+                    <h2>
+                        <Scale size={18} /> Moderation status
+                    </h2>
+                </div>
+
+                {modStatus && (
+                    <>
+                        <div className="modstatus-counts">
+                            <div className="modstatus-count">
+                                <strong>{modStatus.counts.underReview}</strong>
+                                <span>Under review</span>
+                            </div>
+                            <div className="modstatus-count">
+                                <strong>{modStatus.counts.rejected}</strong>
+                                <span>Rejected</span>
+                            </div>
+                            <div className="modstatus-count">
+                                <strong>{modStatus.counts.removed}</strong>
+                                <span>Removed</span>
+                            </div>
+                            <div className="modstatus-count">
+                                <strong>{modStatus.warnings.length}</strong>
+                                <span>Warnings</span>
+                            </div>
+                        </div>
+
+                        {modStatus.affectedPosts.length > 0 && (
+                            <ul className="modstatus-posts">
+                                {modStatus.affectedPosts.map((p) => {
+                                    const status = getPostStatus({ status: p.status });
+                                    const canAppeal =
+                                        ['REJECTED', 'REMOVED'].includes(p.status) &&
+                                        p.appeal_status !== 'PENDING';
+                                    return (
+                                        <li key={p.id} className="modstatus-post">
+                                            <div className="modstatus-post-main">
+                                                <div className="profile-post-top">
+                                                    <span className="profile-post-cat">
+                                                        {getCategory(p.category).label}
+                                                    </span>
+                                                    <span className="status-badge" data-status={status.key}>
+                                                        {status.label}
+                                                    </span>
+                                                    {p.moderated_at && (
+                                                        <span>{timeAgo(p.moderated_at)}</span>
+                                                    )}
+                                                </div>
+                                                <span className="profile-post-title">{p.title}</span>
+                                                {p.moderation_reason && (
+                                                    <p className="modstatus-reason">
+                                                        Reason: {p.moderation_reason}
+                                                    </p>
+                                                )}
+                                                {p.appeal_status && (
+                                                    <p className="modstatus-appeal">
+                                                        {APPEAL_STATUS_LABELS[p.appeal_status] || p.appeal_status}
+                                                        {p.appeal_decision_reason &&
+                                                            ` — ${p.appeal_decision_reason}`}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            {canAppeal && (
+                                                <button
+                                                    type="button"
+                                                    className="modstatus-appeal-btn"
+                                                    onClick={() => setAppealingPost(p)}
+                                                >
+                                                    Appeal
+                                                </button>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+
+                        {modStatus.warnings.length > 0 && (
+                            <div className="modstatus-warnings">
+                                <h3>Warning history</h3>
+                                <ul>
+                                    {modStatus.warnings.map((w) => (
+                                        <li key={w.id}>
+                                            <span>−{w.points_deducted} reputation · {timeAgo(w.created_at)}</span>
+                                            {w.reason && <span> — {w.reason}</span>}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </>
+                )}
             </section>
 
             <div className="profile-section-head">
@@ -177,6 +302,23 @@ function Profile() {
             )}
 
             <Pagination pagination={pagination} onChange={goToPage} disabled={isFetching} />
+
+            {appealingPost && (
+                <AppealModal
+                    post={appealingPost}
+                    onClose={() => setAppealingPost(null)}
+                    onSubmitted={() => {
+                        setAppealingPost(null);
+                        setAppealDone(appealingPost.title);
+                        queryClient.invalidateQueries({ queryKey: ['moderation-status'] });
+                    }}
+                />
+            )}
+            {appealDone && (
+                <div className="profile-error" style={{ color: 'var(--success)' }}>
+                    Appeal submitted for "{appealDone}". A moderator will review it.
+                </div>
+            )}
         </div>
     );
 }

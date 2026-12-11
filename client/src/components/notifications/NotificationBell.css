@@ -1,0 +1,31 @@
+.notif-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: var(--text);
+    border-radius: var(--radius-md);
+    transition: background var(--transition-fast, 0.15s ease);
+}
+
+.notif-bell:hover {
+    background: var(--surface-hover, rgba(127, 127, 127, 0.12));
+}
+
+.notif-badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    color: var(--on-primary, #fff);
+    background: var(--danger, #e5484d);
+    border-radius: 999px;
+}

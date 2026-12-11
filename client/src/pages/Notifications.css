@@ -1,0 +1,131 @@
+.notifications {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-4);
+}
+
+.notifications .page-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.notifications .page-header h1 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1;
+}
+
+.notif-mark-all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+.notif-mark-all:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.notif-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.notif-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.notif-item.unread {
+    border-left: 3px solid var(--primary);
+}
+
+.notif-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.notif-item > .notif-link,
+.notif-item:not(:has(.notif-link)) {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    cursor: pointer;
+}
+
+.notif-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--border);
+}
+
+.notif-dot.read {
+    background: transparent;
+}
+
+.notif-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.notif-top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: 2px;
+}
+
+.notif-type {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--primary);
+}
+
+.notif-time {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.notif-title {
+    display: block;
+    font-size: 0.95rem;
+}
+
+.notif-message {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.notif-post {
+    display: inline-block;
+    margin-top: var(--space-1);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-style: italic;
+}

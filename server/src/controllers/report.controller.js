@@ -25,7 +25,7 @@ const reportPost = asyncHandler(async (req, res) => {
     await client.query('BEGIN');
 
     const postCheck = await client.query(
-      `SELECT id, user_id FROM posts WHERE id = $1 AND status != 'REMOVED' FOR UPDATE;`,
+      `SELECT id, user_id, status FROM posts WHERE id = $1 AND status NOT IN ('REMOVED', 'REJECTED') FOR UPDATE;`,
       [postId]
     );
 

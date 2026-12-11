@@ -38,8 +38,9 @@ export const formatDistance = (km) => {
 const STATUS_LABELS = {
     ACTIVE: 'Live',
     FLAGGED: 'Under review',
-    REMOVED: 'Removed',
     PENDING_REVIEW: 'Pending review',
+    REMOVED: 'Removed',
+    REJECTED: 'Rejected',
 };
 
 export const getPostStatus = (post) => {

@@ -5,7 +5,7 @@ import { UUID_PATTERN } from './report.validator.js';
 
 const REPORT_STATUSES = ['PENDING', 'RESOLVED_REMOVED', 'RESOLVED_DISMISSED'];
 const RESOLUTION_STATUSES = ['RESOLVED_REMOVED', 'RESOLVED_DISMISSED'];
-const MODERATION_POST_STATUSES = ['ACTIVE', 'REMOVED', 'FLAGGED'];
+const MODERATION_POST_STATUSES = ['ACTIVE', 'REMOVED', 'FLAGGED', 'REJECTED'];
 
 const createUuidParamSchema = (label) =>
   Joi.object({
@@ -47,7 +47,90 @@ const paginationQuerySchema = Joi.object({
   ...paginationFields,
 });
 
-const flaggedPostsQuerySchema = paginationQuerySchema;
+const flaggedPostsQuerySchema = Joi.object({
+  ...paginationFields,
+  search: Joi.string().trim().max(200).allow('', null).optional(),
+  category: Joi.string()
+    .valid('ALERT', 'TRAFFIC', 'NEWS', 'EVENT', 'ANNOUNCEMENT', 'LOST_FOUND', 'COMMUNITY')
+    .optional(),
+  status: Joi.string()
+    .valid('FLAGGED', 'PENDING_REVIEW', 'REMOVED', 'REJECTED')
+    .optional(),
+  date_from: Joi.date().iso().optional(),
+  date_to: Joi.date().iso().optional(),
+});
+
+const reportReasonValues = [
+  'SPAM',
+  'MISINFORMATION',
+  'HARASSMENT',
+  'HATE_SPEECH',
+  'INAPPROPRIATE_CONTENT',
+  'OUTDATED_INFO',
+  'OTHER',
+];
+
+const extendedReportListQuerySchema = Joi.object({
+  status: Joi.string()
+    .valid(...REPORT_STATUSES)
+    .default('PENDING'),
+  ...paginationFields,
+  search: Joi.string().trim().max(200).allow('', null).optional(),
+  reason: Joi.string().valid(...reportReasonValues).optional(),
+  category: Joi.string()
+    .valid('ALERT', 'TRAFFIC', 'NEWS', 'EVENT', 'ANNOUNCEMENT', 'LOST_FOUND', 'COMMUNITY')
+    .optional(),
+  date_from: Joi.date().iso().optional(),
+  date_to: Joi.date().iso().optional(),
+});
+
+const auditQuerySchema = Joi.object({
+  ...paginationFields,
+  action: Joi.string().trim().max(50).allow('', null).optional(),
+  moderator_id: Joi.string().pattern(UUID_PATTERN).optional(),
+  post_id: Joi.string().pattern(UUID_PATTERN).optional(),
+  user_id: Joi.string().pattern(UUID_PATTERN).optional(),
+  date_from: Joi.date().iso().optional(),
+  date_to: Joi.date().iso().optional(),
+});
+
+const suspendUserSchema = Joi.object({
+  reason: Joi.string().trim().min(3).max(500).required().messages({
+    'any.required': 'A suspension reason is required',
+    'string.min': 'Reason must be at least 3 characters',
+  }),
+  duration_hours: Joi.number()
+    .integer()
+    .min(1)
+    .max(24 * 365)
+    .default(72)
+    .messages({
+      'number.base': 'duration_hours must be an integer',
+      'number.min': 'duration_hours must be at least 1',
+      'number.max': 'duration_hours cannot exceed 8760',
+    }),
+});
+
+const appealDecisionSchema = Joi.object({
+  decision: Joi.string().valid('ACCEPTED', 'REJECTED').required().messages({
+    'any.only': 'Decision must be ACCEPTED or REJECTED',
+    'any.required': 'Decision is required',
+  }),
+  reason: Joi.string().trim().max(1000).allow('', null).optional(),
+});
+
+const appealListQuerySchema = Joi.object({
+  status: Joi.string().valid('PENDING', 'ACCEPTED', 'REJECTED').default('PENDING'),
+  ...paginationFields,
+});
+
+const createAppealSchema = Joi.object({
+  reason: Joi.string().trim().min(10).max(2000).required().messages({
+    'any.required': 'An explanation is required for your appeal',
+    'string.min': 'Appeal explanation must be at least 10 characters',
+    'string.max': 'Appeal explanation cannot exceed 2000 characters',
+  }),
+});
 
 /**
  * Validation schemas for :id route parameters
@@ -55,10 +138,15 @@ const flaggedPostsQuerySchema = paginationQuerySchema;
 const reportIdParamSchema = createUuidParamSchema('Report');
 const postIdParamSchema = createUuidParamSchema('Post');
 const userIdParamSchema = createUuidParamSchema('User');
+const warningIdParamSchema = createUuidParamSchema('Warning');
 
 /**
  * Validation schema for resolving a report
  */
+const moderationReasonField = Joi.string().trim().max(1000).allow('', null).messages({
+  'string.max': 'Reason cannot exceed 1000 characters',
+});
+
 const resolveReportSchema = Joi.object({
   status: Joi.string()
     .valid(...RESOLUTION_STATUSES)
@@ -67,6 +155,7 @@ const resolveReportSchema = Joi.object({
       'any.only': `Status must be one of: ${RESOLUTION_STATUSES.join(', ')}`,
       'any.required': 'Status is required',
     }),
+  reason: moderationReasonField.optional(),
   penalize_author: Joi.boolean()
     .when('status', {
       is: 'RESOLVED_REMOVED',
@@ -104,6 +193,13 @@ const updatePostStatusSchema = Joi.object({
       'any.only': `Status must be one of: ${MODERATION_POST_STATUSES.join(', ')}`,
       'any.required': 'Status is required',
     }),
+  reason: moderationReasonField.when('status', {
+    is: Joi.valid('REMOVED', 'REJECTED'),
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }).messages({
+    'any.required': 'A reason is required when removing or rejecting a post',
+  }),
   penalize_author: Joi.boolean()
     .when('status', {
       is: 'ACTIVE',
@@ -146,11 +242,18 @@ const warnUserSchema = Joi.object({
 
 export {
   reportListQuerySchema,
+  extendedReportListQuerySchema,
   paginationQuerySchema,
   flaggedPostsQuerySchema,
+  auditQuerySchema,
+  suspendUserSchema,
+  appealDecisionSchema,
+  appealListQuerySchema,
+  createAppealSchema,
   reportIdParamSchema,
   postIdParamSchema,
   userIdParamSchema,
+  warningIdParamSchema,
   resolveReportSchema,
   updatePostStatusSchema,
   warnUserSchema,

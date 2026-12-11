@@ -199,3 +199,92 @@ CREATE TABLE IF NOT EXISTS user_warnings (
 
 CREATE INDEX IF NOT EXISTS idx_user_warnings_user_created
     ON user_warnings (user_id, created_at DESC);
+
+-- Allow warnings to be reversed (points restored, row kept for audit)
+ALTER TABLE user_warnings
+    ADD COLUMN IF NOT EXISTS reversed_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS reversed_by UUID REFERENCES users(id);
+
+-- ============================================================================
+-- F7 Content Moderation extensions (safe, idempotent upgrades)
+-- ============================================================================
+
+-- 11. Allow posts to be explicitly rejected (distinct from REMOVED)
+ALTER TYPE post_status ADD VALUE IF NOT EXISTS 'REJECTED';
+
+-- 12. Moderation metadata on posts: why/when/by-whom a decision was made,
+--     plus the automated content-screening result snapshot.
+ALTER TABLE posts
+    ADD COLUMN IF NOT EXISTS moderation_reason TEXT,
+    ADD COLUMN IF NOT EXISTS moderated_by UUID REFERENCES users(id),
+    ADD COLUMN IF NOT EXISTS moderated_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS screening JSONB,
+    ADD COLUMN IF NOT EXISTS screened_at TIMESTAMPTZ;
+
+-- 13. Suspension state on users (temporary bans enforced server-side)
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS suspended_until TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS suspension_reason TEXT,
+    ADD COLUMN IF NOT EXISTS suspended_by UUID REFERENCES users(id);
+
+-- 14. Persistent in-app notifications (bell icon, unread count, read state)
+CREATE TABLE IF NOT EXISTS notifications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type VARCHAR(40) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    message TEXT NOT NULL,
+    post_id UUID REFERENCES posts(id) ON DELETE SET NULL,
+    link VARCHAR(255),
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_notifications_user_unread
+    ON notifications (user_id, is_read, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created
+    ON notifications (user_id, created_at DESC);
+
+-- 15. Immutable moderation audit log: every moderator action is recorded here.
+--     No UPDATE/DELETE is ever performed by application code.
+CREATE TABLE IF NOT EXISTS moderation_actions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    moderator_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    action VARCHAR(50) NOT NULL,
+    post_id UUID REFERENCES posts(id) ON DELETE SET NULL,
+    user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    previous_status VARCHAR(30),
+    new_status VARCHAR(30),
+    reason TEXT,
+    metadata JSONB,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_moderation_actions_created
+    ON moderation_actions (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_moderation_actions_post
+    ON moderation_actions (post_id);
+CREATE INDEX IF NOT EXISTS idx_moderation_actions_user
+    ON moderation_actions (user_id);
+
+-- 16. User appeals against post rejection/removal decisions.
+--     At most one PENDING appeal per post (partial unique index).
+CREATE TABLE IF NOT EXISTS appeals (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    post_id UUID NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING', 'ACCEPTED', 'REJECTED')),
+    moderator_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    decision_reason TEXT,
+    decided_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_appeals_one_pending_per_post
+    ON appeals (post_id) WHERE status = 'PENDING';
+CREATE INDEX IF NOT EXISTS idx_appeals_user_created
+    ON appeals (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_appeals_status_created
+    ON appeals (status, created_at DESC);

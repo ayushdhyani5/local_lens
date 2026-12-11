@@ -5,6 +5,8 @@ import { ApiError } from '../../utils/ApiError.js';
 import { ApiResponse } from '../../utils/ApiResponse.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { uploadOnCloudinary } from '../../utils/cloudinary.js';
+import { screenPost, externalScreen } from '../services/contentScreening.js';
+import { notifyUser, NOTIFICATION_TYPES } from '../services/notifications.js';
 
 /**
  * Helper to calculate dynamic post TTL expiration based on category.
@@ -61,7 +63,28 @@ const createPost = asyncHandler(async (req, res) => {
   const eventDate = category === 'EVENT' ? event_date : null;
   const expiresAt = calculateExpiry(category, eventDate);
 
-  // 3. Insert Post with PostGIS Geography Point (Longitude X, Latitude Y)
+  // 3. Automated content screening decides the initial moderation status.
+  const screening = await screenPost(pool, { title, content, category, authorId: userId });
+  const external = await externalScreen({ title, content, category });
+  if (external && external.severity !== 'NONE') {
+    screening.provider = 'external+rules';
+    screening.external = external;
+    const order = { NONE: 0, LOW: 1, MEDIUM: 2, HIGH: 3 };
+    if (order[external.severity] > order[screening.severity]) {
+      screening.severity = external.severity;
+      screening.action = external.severity === 'HIGH' ? 'REVIEW' : 'FLAG';
+      if (category === 'ALERT' && screening.action === 'FLAG') screening.action = 'PUBLISH_FLAGGED';
+    }
+  }
+
+  const initialStatus =
+    screening.action === 'REVIEW'
+      ? 'PENDING_REVIEW'
+      : screening.action === 'FLAG'
+        ? 'FLAGGED'
+        : 'ACTIVE';
+
+  // 4. Insert Post with PostGIS Geography Point (Longitude X, Latitude Y)
   const insertQuery = `
     INSERT INTO posts (
       user_id,
@@ -72,7 +95,10 @@ const createPost = asyncHandler(async (req, res) => {
       locality_name,
       image_url,
       event_date,
-      expires_at
+      expires_at,
+      status,
+      screening,
+      screened_at
     )
     VALUES (
       $1,
@@ -83,11 +109,15 @@ const createPost = asyncHandler(async (req, res) => {
       $7,
       $8,
       $9,
-      $10
+      $10,
+      $11::post_status,
+      $12::jsonb,
+      $13
     )
     RETURNING 
       id, user_id, title, content, category, locality_name, image_url,
-      status, event_date, expires_at, confirmations_count, reports_count, created_at, updated_at;
+      status, event_date, expires_at, confirmations_count, reports_count,
+      screening, screened_at, created_at, updated_at;
   `;
 
   const values = [
@@ -101,10 +131,24 @@ const createPost = asyncHandler(async (req, res) => {
     imageUrl,
     eventDate,
     expiresAt,
+    initialStatus,
+    JSON.stringify(screening),
+    screening.screened_at,
   ];
 
   const result = await pool.query(insertQuery, values);
   const newPost = result.rows[0];
+
+  if (initialStatus !== 'ACTIVE') {
+    await notifyUser(pool, {
+      userId,
+      type: NOTIFICATION_TYPES.POST_HELD,
+      title: 'Your post is under review.',
+      message: `Your post "${title}" has been temporarily held for moderation review and is hidden from the feed until a moderator decides.`,
+      postId: newPost.id,
+      link: `/posts/${newPost.id}`,
+    });
+  }
 
   return res.status(201).json(
     new ApiResponse(
@@ -120,7 +164,9 @@ const createPost = asyncHandler(async (req, res) => {
           },
         },
       },
-      'Post created successfully'
+      initialStatus === 'ACTIVE'
+        ? 'Post created successfully'
+        : 'Post submitted and held for moderation review',
     )
   );
 });
@@ -275,7 +321,7 @@ const getPostById = asyncHandler(async (req, res) => {
       ) AS author
     FROM posts p
     INNER JOIN users u ON p.user_id = u.id
-    WHERE p.id = $1 AND p.status != 'REMOVED';
+    WHERE p.id = $1;
   `;
 
   const result = await pool.query(query, queryParams);
@@ -284,8 +330,19 @@ const getPostById = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Post not found or has been removed');
   }
 
+  const post = result.rows[0];
+  const viewer = req.user;
+  const hiddenStatuses = ['REMOVED', 'REJECTED', 'PENDING_REVIEW'];
+  const canViewHidden =
+    viewer &&
+    (viewer.id === post.author?.id || viewer.role === 'MODERATOR');
+
+  if (hiddenStatuses.includes(post.status) && !canViewHidden) {
+    throw new ApiError(404, 'Post not found or has been removed');
+  }
+
   return res.status(200).json(
-    new ApiResponse(200, { post: result.rows[0] }, 'Post details retrieved successfully')
+    new ApiResponse(200, { post }, 'Post details retrieved successfully')
   );
 });
 
@@ -351,7 +408,7 @@ const updatePost = asyncHandler(async (req, res) => {
 
   // 1. Check post existence and ownership
   const postCheck = await pool.query(
-    'SELECT id, user_id, category, event_date FROM posts WHERE id = $1;',
+    'SELECT id, user_id, category, event_date, title, content, status FROM posts WHERE id = $1;',
     [id]
   );
 
@@ -402,6 +459,34 @@ const updatePost = asyncHandler(async (req, res) => {
       // Recalculate expiry for updated category / event date
       queryParams.push(calculateExpiry(effectiveCategory, eventDate));
       updates.push(`expires_at = $${queryParams.length}`);
+    }
+  }
+
+  // Re-screen when the visible text changes; a worse result can pull the
+  // post back into review, a clean result never auto-approves a held post.
+  if (title !== undefined || content !== undefined) {
+    const effectiveTitle = title ?? existingPost.title;
+    const effectiveContent = content ?? existingPost.content;
+    const screening = await screenPost(pool, {
+      title: effectiveTitle,
+      content: effectiveContent,
+      category: category || existingPost.category,
+      authorId: userId,
+    });
+
+    queryParams.push(JSON.stringify(screening), screening.screened_at);
+    updates.push(`screening = $${queryParams.length - 1}::jsonb`);
+    updates.push(`screened_at = $${queryParams.length}`);
+
+    if (screening.action === 'REVIEW' && existingPost.status === 'ACTIVE') {
+      queryParams.push('PENDING_REVIEW');
+      updates.push(`status = $${queryParams.length}::post_status`);
+    } else if (screening.action === 'FLAG' && existingPost.status === 'ACTIVE') {
+      const effectiveCategory = category || existingPost.category;
+      if (effectiveCategory !== 'ALERT') {
+        queryParams.push('FLAGGED');
+        updates.push(`status = $${queryParams.length}::post_status`);
+      }
     }
   }
 
