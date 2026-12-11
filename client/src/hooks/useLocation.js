@@ -17,10 +17,45 @@ const lookupAreaName = async (latitude, longitude) => {
     }
 };
 
+const LOCATION_STORAGE_KEY = 'locallens_location';
+
+const readStoredLocation = () => {
+    try {
+        const raw = localStorage.getItem(LOCATION_STORAGE_KEY);
+        if (!raw) return { location: null, localityName: null };
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.latitude !== 'number' || typeof parsed?.longitude !== 'number') {
+            return { location: null, localityName: null };
+        }
+        return {
+            location: { latitude: parsed.latitude, longitude: parsed.longitude },
+            localityName: parsed.localityName || null,
+        };
+    } catch {
+        return { location: null, localityName: null };
+    }
+};
+
+const writeStoredLocation = (location, localityName) => {
+    try {
+        if (!location) {
+            localStorage.removeItem(LOCATION_STORAGE_KEY);
+            return;
+        }
+        localStorage.setItem(
+            LOCATION_STORAGE_KEY,
+            JSON.stringify({ latitude: location.latitude, longitude: location.longitude, localityName })
+        );
+    } catch {
+        // storage full or unavailable — location just won't persist
+    }
+};
+
 function useLocation() {
-    const [location, setLocation] = useState(null);
-    const [localityName, setLocalityName] = useState(null);
-    const [status, setStatus] = useState('idle');
+    const [stored] = useState(readStoredLocation);
+    const [location, setLocation] = useState(stored.location);
+    const [localityName, setLocalityName] = useState(stored.localityName);
+    const [status, setStatus] = useState(stored.location ? 'granted' : 'idle');
     const [error, setError] = useState(null);
     const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -39,11 +74,15 @@ function useLocation() {
             async (position) => {
                 const { latitude, longitude } = position.coords;
                 setLocation({ latitude, longitude });
+                writeStoredLocation({ latitude, longitude }, 'Your current location');
                 setLocalityName('Your current location');
                 setStatus('granted');
 
                 const name = await lookupAreaName(latitude, longitude);
-                if (name) setLocalityName(name);
+                if (name) {
+                    setLocalityName(name);
+                    writeStoredLocation({ latitude, longitude }, name);
+                }
             },
             (err) => {
                 if (err.code === err.PERMISSION_DENIED) {
@@ -69,6 +108,10 @@ function useLocation() {
             longitude: manualLocation.longitude,
         });
         setLocalityName(manualLocation.localityName);
+        writeStoredLocation(
+            { latitude: manualLocation.latitude, longitude: manualLocation.longitude },
+            manualLocation.localityName
+        );
         setStatus('manual');
         setError(null);
         setPickerOpen(false);

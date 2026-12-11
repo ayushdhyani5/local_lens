@@ -20,6 +20,7 @@ const TYPE_LABELS = {
     POST_REMOVED: 'Removed',
     POST_RESTORED: 'Restored',
     POST_HELD: 'Under review',
+    POST_REPORTED: 'Post reported',
     APPEAL_ACCEPTED: 'Appeal accepted',
     APPEAL_REJECTED: 'Appeal rejected',
     USER_WARNED: 'Warning',

@@ -7,6 +7,7 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { uploadOnCloudinary } from '../../utils/cloudinary.js';
 import { screenPost, externalScreen } from '../services/contentScreening.js';
 import { notifyUser, NOTIFICATION_TYPES } from '../services/notifications.js';
+import { recordAction, AUDIT_ACTIONS } from '../services/audit.js';
 
 /**
  * Helper to calculate dynamic post TTL expiration based on category.
@@ -515,10 +516,14 @@ const deletePost = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const userId = req.user.id;
   const userRole = req.user.role;
+  const reason =
+    typeof req.body?.reason === 'string' && req.body.reason.trim()
+      ? req.body.reason.trim()
+      : 'Removed by a moderator.';
 
   // 1. Check post existence
   const postCheck = await pool.query(
-    'SELECT id, user_id FROM posts WHERE id = $1;',
+    'SELECT id, user_id, title, status FROM posts WHERE id = $1;',
     [id]
   );
 
@@ -527,13 +532,55 @@ const deletePost = asyncHandler(async (req, res) => {
   }
 
   const existingPost = postCheck.rows[0];
+  const isOwner = existingPost.user_id === userId;
 
-  // 2. Check authorization: Post author OR MODERATOR
-  if (existingPost.user_id !== userId && userRole !== 'MODERATOR') {
+  // 2. Authorization: owner deletes their own post; a moderator removing
+  //    someone else's post performs a moderated removal instead of a hard
+  //    delete so the author is notified and the action is auditable.
+  if (!isOwner && userRole !== 'MODERATOR') {
     throw new ApiError(403, 'Forbidden: You are not authorized to delete this post.');
   }
 
-  // 3. Delete post (Cascades reports and verifications automatically)
+  if (!isOwner && userRole === 'MODERATOR') {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        `UPDATE posts SET status = 'REMOVED', moderation_reason = $2, moderated_by = $3, moderated_at = CURRENT_TIMESTAMP WHERE id = $1;`,
+        [id, reason, userId]
+      );
+      await notifyUser(client, {
+        userId: existingPost.user_id,
+        type: NOTIFICATION_TYPES.POST_REMOVED,
+        title: 'Your post has been removed.',
+        message: `Your post "${existingPost.title}" has been removed following moderation review. Reason: ${reason} You can appeal this decision from your profile.`,
+        postId: id,
+        link: '/profile',
+      });
+      await recordAction(client, {
+        moderatorId: userId,
+        action: AUDIT_ACTIONS.POST_REMOVED,
+        postId: id,
+        userId: existingPost.user_id,
+        previousStatus: existingPost.status,
+        newStatus: 'REMOVED',
+        reason,
+        metadata: { via: 'post_delete' },
+      });
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+
+    return res.status(200).json(
+      new ApiResponse(200, { id, status: 'REMOVED' }, 'Post removed by moderator')
+    );
+  }
+
+  // 3. Owner hard-deletes their own post (cascades reports and verifications)
   await pool.query('DELETE FROM posts WHERE id = $1;', [id]);
 
   return res.status(200).json(

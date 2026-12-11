@@ -4,6 +4,7 @@ import pool from '../config/db.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { ApiResponse } from '../../utils/ApiResponse.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
+import { notifyUser, NOTIFICATION_TYPES } from '../services/notifications.js';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -55,10 +56,32 @@ const reportPost = asyncHandler(async (req, res) => {
     }
 
     const postResult = await client.query(
-      'SELECT id, status, reports_count FROM posts WHERE id = $1;',
+      'SELECT id, title, user_id, status, reports_count FROM posts WHERE id = $1;',
       [postId]
     );
     post = postResult.rows[0];
+
+    // Notify the author without revealing the reporter's identity.
+    // First report -> "reported"; auto-flag threshold -> "under review".
+    if (post.status === 'FLAGGED') {
+      await notifyUser(client, {
+        userId: post.user_id,
+        type: NOTIFICATION_TYPES.POST_HELD,
+        title: 'Your post is under review.',
+        message: `Your post "${post.title}" has received multiple community reports and is temporarily hidden from the feed while moderators review it.`,
+        postId,
+        link: `/posts/${postId}`,
+      });
+    } else if (post.reports_count === 1) {
+      await notifyUser(client, {
+        userId: post.user_id,
+        type: NOTIFICATION_TYPES.POST_REPORTED,
+        title: 'Your post was reported',
+        message: `A community member reported your post "${post.title}". Moderators will review it.`,
+        postId,
+        link: `/posts/${postId}`,
+      });
+    }
 
     await client.query('COMMIT');
   } catch (err) {
