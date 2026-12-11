@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { BadgeCheck, MapPin, Calendar, Flag } from 'lucide-react';
 import { getCategory, timeAgo, formatDistance } from '../../utils/formatters';
 import './PostCard.css';
@@ -14,7 +15,9 @@ function PostCard({ post, canReport, reported, onReport }) {
                 <span className="post-time">{timeAgo(post.created_at)}</span>
             </header>
 
-            <h2 className="post-title">{post.title}</h2>
+            <h2 className="post-title">
+                <Link to={`/posts/${post.id}`}>{post.title}</Link>
+            </h2>
             <p className="post-content">{post.content}</p>
 
             {post.image_url && (

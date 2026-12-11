@@ -18,8 +18,6 @@ export const getNearbyFeed = async ({
     return res.data;
 };
 
-// Creates a post. Sent as FormData so an optional image can go with it.
-// The backend expects the file in a field named "image".
 export const createPost = async ({
     title,
     content,
@@ -43,4 +41,24 @@ export const createPost = async ({
 
     const res = await api.post('/posts', formData);
     return res.data.data.post;
+};
+
+export const getPostById = async (id, coords) => {
+    const params = coords ? { latitude: coords.latitude, longitude: coords.longitude } : {};
+    const res = await api.get(`/posts/${id}`, { params });
+    return res.data.data.post;
+};
+
+export const getMyPosts = async ({ page = 1, limit = 10 } = {}) => {
+    const res = await api.get('/posts/me', { params: { page, limit } });
+    return res.data.data;
+};
+
+export const updatePost = async (id, changes) => {
+    const res = await api.patch(`/posts/${id}`, changes);
+    return res.data.data.post;
+};
+
+export const deletePost = async (id) => {
+    await api.delete(`/posts/${id}`);
 };

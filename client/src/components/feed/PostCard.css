@@ -1,4 +1,3 @@
-
 .post-card {
     padding: var(--space-4) var(--space-5);
     background: var(--surface);
@@ -95,3 +94,15 @@
     color: var(--danger);
     border-color: var(--danger);
 }
+
+.post-title a {
+    color: var(--text);
+}
+
+.post-title a:hover {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+
+

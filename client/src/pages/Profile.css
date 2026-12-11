@@ -1,0 +1,222 @@
+.profile {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.profile-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.profile-info {
+    flex: 1;
+    min-width: 200px;
+}
+
+.profile-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 1.4rem;
+}
+
+.profile-verified {
+    color: var(--success);
+}
+
+.profile-email {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.profile-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.profile-since {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.profile-stats {
+    display: flex;
+    gap: var(--space-5);
+}
+
+.profile-stat strong {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    line-height: 1.1;
+}
+
+.profile-stat span {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.profile-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--text);
+}
+
+.profile-section-head h2 {
+    font-size: 1.3rem;
+}
+
+.profile-new {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    background: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.profile-new:hover {
+    background: var(--primary-hover);
+    text-decoration: none;
+}
+
+.profile-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.profile-post {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cat-color);
+    border-radius: var(--radius-sm);
+}
+
+.profile-post-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-post-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: 2px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.profile-post-cat {
+    color: var(--cat-color);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.profile-post-title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+    font-weight: 600;
+}
+
+a.profile-post-title:hover {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.profile-post-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-1);
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+}
+
+.icon-btn:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--primary);
+    text-decoration: none;
+}
+
+.icon-btn-danger:hover:not(:disabled) {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.profile-empty {
+    padding: var(--space-6) var(--space-4);
+    text-align: center;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.profile-error {
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    color: var(--danger);
+    font-size: 0.9rem;
+}
+
+
+

@@ -1,4 +1,3 @@
-// Shared helpers: category info, "time ago" and distance text.
 
 export const CATEGORIES = [
     { value: 'ALERT', label: 'Alert', emoji: '🚨', color: 'var(--cat-alert)' },
@@ -34,4 +33,24 @@ export const formatDistance = (km) => {
     const n = Number(km);
     if (Number.isNaN(n)) return '';
     return n < 1 ? `${Math.round(n * 1000)} m away` : `${n.toFixed(1)} km away`;
+};
+
+const STATUS_LABELS = {
+    ACTIVE: 'Live',
+    FLAGGED: 'Under review',
+    REMOVED: 'Removed',
+    PENDING_REVIEW: 'Pending review',
+};
+
+export const getPostStatus = (post) => {
+    if (post.status === 'ACTIVE' && post.expires_at && new Date(post.expires_at) <= new Date()) {
+        return { key: 'EXPIRED', label: 'Expired' };
+    }
+    return { key: post.status, label: STATUS_LABELS[post.status] || post.status };
+};
+
+export const toLocalInput = (value) => {
+    const d = new Date(value);
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 16);
 };
