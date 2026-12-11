@@ -1,5 +1,3 @@
-
-
 :root {
     color-scheme: light;
 
@@ -47,13 +45,29 @@
 
 [data-theme='dark'] {
     color-scheme: dark;
+
     --bg: #17150f;
     --surface: #211e16;
     --surface-2: #2c281d;
     --border: #3a3527;
     --text: #f1ecdf;
     --text-muted: #a39c88;
+
     --primary: #f97316;
     --primary-hover: #fb923c;
     --on-primary: #1a1204;
+
+    --cat-alert: #f87171;
+    --cat-traffic: #fbbf24;
+    --cat-news: #60a5fa;
+    --cat-event: #c084fc;
+    --cat-announcement: #2dd4bf;
+    --cat-lost-found: #f472b6;
+    --cat-community: #4ade80;
+
+    --success: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
 }

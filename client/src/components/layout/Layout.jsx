@@ -1,11 +1,12 @@
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
+import './Layout.css';
 
 function Layout() {
     return (
         <>
             <Navbar />
-            <main style={{ padding: 'var(--space-5)', maxWidth: '900px', margin: '0 auto' }}>
+            <main className="layout-main">
                 <Outlet />
             </main>
         </>
@@ -13,3 +14,6 @@ function Layout() {
 }
 
 export default Layout;
+
+
+

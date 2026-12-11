@@ -23,10 +23,10 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
 }
 
 a {
@@ -96,4 +96,45 @@ button:hover:not(:disabled) {
 button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 1px var(--space-2);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.status-badge[data-status='ACTIVE'] {
+    color: var(--success);
+}
+
+.status-badge[data-status='FLAGGED'],
+.status-badge[data-status='PENDING_REVIEW'] {
+    color: var(--warning);
+}
+
+.status-badge[data-status='REMOVED'] {
+    color: var(--danger);
+}
+
+.status-badge[data-status='MODERATOR'] {
+    color: var(--primary);
+}
+
+@media (max-width: 640px) {
+    h1 {
+        font-size: 1.6rem;
+    }
 }
